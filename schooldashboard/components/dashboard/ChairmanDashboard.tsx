@@ -15,6 +15,8 @@ import CreateTaskForm from '@/components/tasks/CreateTaskForm';
 import { useAuth } from '@/lib/auth-context';
 import StatsOverview from './shared/StatsOverview';
 import TasksManagement from './shared/TasksManagement';
+import UserDetailsModal from './shared/UserDetailsModal';
+import SimpleBarChart from './shared/VerticalBarChart';
 
 interface Department {
   _id: string;
@@ -60,7 +62,19 @@ interface Task {
   updatedAt: string;
 }
 
-export default function ChairmanDashboard() {
+interface ChairmanDashboardProps {
+  userRole?: string;
+  title?: string;
+  allowedTabs?: string[];
+  defaultTab?: string;
+}
+
+export default function ChairmanDashboard({
+  userRole = 'CHAIRMAN',
+  title = 'Chairman Dashboard',
+  allowedTabs = ['overview', 'departments', 'create-department', 'users', 'create-user', 'all-tasks', 'create-task'],
+  defaultTab = 'overview'
+}: ChairmanDashboardProps) {
   const { user: currentUser } = useAuth();
   const router = useRouter();
   
@@ -138,6 +152,8 @@ export default function ChairmanDashboard() {
   const [selectedDepartments, setSelectedDepartments] = useState<string[]>([]);
   const [filteredUsers, setFilteredUsers] = useState<User[]>([]);
   const [creatingTask, setCreatingTask] = useState(false);
+  const [selectedUserForDetails, setSelectedUserForDetails] = useState<User | null>(null);
+  const [isUserDetailsModalOpen, setIsUserDetailsModalOpen] = useState(false);
 
   const fetchDepartments = async () => {
     try {
@@ -162,7 +178,7 @@ export default function ChairmanDashboard() {
       
       const response = await fetch(`/api/users/all-users?${params}`, {
         headers: {
-          'x-current-user': JSON.stringify({ role: 'PROGRAM_ADMIN', email: 'admin@example.com' })
+          'x-current-user': JSON.stringify({ role: userRole, email: `${userRole.toLowerCase()}@example.com` })
         }
       });
       
@@ -183,8 +199,8 @@ export default function ChairmanDashboard() {
   const fetchTasks = async () => {
     setTasksLoading(true);
     try {
-      const currentUser = { role: 'CHAIRMAN', email: 'chairman@example.com' };
-      const response = await fetch(`/api/tasks?userId=${currentUser.email}&role=${currentUser.role}`);
+      const currentUserForTasks = { role: userRole, email: `${userRole.toLowerCase()}@example.com` };
+      const response = await fetch(`/api/tasks?userId=${currentUserForTasks.email}&role=${currentUserForTasks.role}`);
       
       if (response.ok) {
         const data = await response.json();
@@ -606,7 +622,7 @@ export default function ChairmanDashboard() {
   return (
     <div className="flex-1  space-y-4 p-4 md:p-8 pt-6">
       <div className="flex items-center justify-between space-y-2">
-        <h2 className="text-3xl font-bold tracking-tight">Chairman Dashboard</h2>
+        <h2 className="text-3xl font-bold tracking-tight">{title}</h2>
       </div>
 
 
@@ -622,15 +638,15 @@ export default function ChairmanDashboard() {
         </div>
       )}
 
-      <Tabs defaultValue="overview" className="space-y-4">
+      <Tabs defaultValue={defaultTab} className="space-y-4">
         <TabsList>
-          <TabsTrigger value="overview">Overview</TabsTrigger>
-          <TabsTrigger value="departments">Departments</TabsTrigger>
-          <TabsTrigger value="create-department">Create Department</TabsTrigger>
-          <TabsTrigger value="users">All Users</TabsTrigger>
-          <TabsTrigger value="create-user">Create User</TabsTrigger>
-          <TabsTrigger value="all-tasks">All Tasks</TabsTrigger>
-          <TabsTrigger value="create-task">Create Task</TabsTrigger>
+          {allowedTabs.includes('overview') && <TabsTrigger value="overview">Overview</TabsTrigger>}
+          {allowedTabs.includes('departments') && <TabsTrigger value="departments">Departments</TabsTrigger>}
+          {allowedTabs.includes('create-department') && <TabsTrigger value="create-department">Create Department</TabsTrigger>}
+          {allowedTabs.includes('users') && <TabsTrigger value="users">All Users</TabsTrigger>}
+          {allowedTabs.includes('create-user') && <TabsTrigger value="create-user">Create User</TabsTrigger>}
+          {allowedTabs.includes('all-tasks') && <TabsTrigger value="all-tasks">All Tasks</TabsTrigger>}
+          {allowedTabs.includes('create-task') && <TabsTrigger value="create-task">Create Task</TabsTrigger>}
         </TabsList>
 
         <TabsContent value="overview" className="space-y-4">
@@ -702,10 +718,13 @@ export default function ChairmanDashboard() {
                       <TabsContent value="users" className="space-y-4">
                         <div className="grid gap-4">
                           {deptDetails.users.map((user) => (
-                            <Card 
-                              key={user.id} 
+                            <Card
+                              key={user.id}
                               className="cursor-pointer hover:bg-gray-50 transition-colors"
-                              onClick={() => router.push(`/dashboard/users/${user.id}`)}
+                              onClick={() => {
+                                setSelectedUserForDetails(user);
+                                setIsUserDetailsModalOpen(true);
+                              }}
                             >
                               <CardContent className="pt-4">
                                 <div className="flex justify-between items-start">
@@ -778,45 +797,50 @@ export default function ChairmanDashboard() {
                         <div className="grid gap-4 md:grid-cols-2">
                           <Card>
                             <CardHeader>
-                              <CardTitle className="text-lg">User Distribution</CardTitle>
+                              <CardTitle className="text-lg">Task Progress</CardTitle>
                             </CardHeader>
-                            <CardContent className="space-y-3">
-                              <div className="flex justify-between items-center">
-                                <span>HODs</span>
-                                <span className="font-semibold">{deptDetails.stats.hods}</span>
-                              </div>
-                              <div className="flex justify-between items-center">
-                                <span>Coordinators</span>
-                                <span className="font-semibold">{deptDetails.stats.coordinators}</span>
-                              </div>
-                              <div className="flex justify-between items-center">
-                                <span>Professors</span>
-                                <span className="font-semibold">{deptDetails.stats.professors}</span>
-                              </div>
+                            <CardContent>
+                              <SimpleBarChart
+                                data={[
+                                  {
+                                    label: 'Active',
+                                    value: deptDetails.stats.activeTasks,
+                                    color: '#f59e0b'
+                                  },
+                                  {
+                                    label: 'Done',
+                                    value: deptDetails.stats.completedTasks,
+                                    color: '#10b981'
+                                  }
+                                ]}
+                              />
                             </CardContent>
                           </Card>
 
                           <Card>
                             <CardHeader>
-                              <CardTitle className="text-lg">Task Status</CardTitle>
+                              <CardTitle className="text-lg">Team Size</CardTitle>
                             </CardHeader>
-                            <CardContent className="space-y-3">
-                              <div className="flex justify-between items-center">
-                                <span>Active Tasks</span>
-                                <span className="font-semibold text-orange-600">{deptDetails.stats.activeTasks}</span>
-                              </div>
-                              <div className="flex justify-between items-center">
-                                <span>Completed Tasks</span>
-                                <span className="font-semibold text-green-600">{deptDetails.stats.completedTasks}</span>
-                              </div>
-                              <div className="flex justify-between items-center">
-                                <span>Completion Rate</span>
-                                <span className="font-semibold">
-                                  {deptDetails.stats.totalTasks > 0 
-                                    ? Math.round((deptDetails.stats.completedTasks / deptDetails.stats.totalTasks) * 100) 
-                                    : 0}%
-                                </span>
-                              </div>
+                            <CardContent>
+                              <SimpleBarChart
+                                data={[
+                                  {
+                                    label: 'HODs',
+                                    value: deptDetails.stats.hods,
+                                    color: '#8b5cf6'
+                                  },
+                                  {
+                                    label: 'Coordinators',
+                                    value: deptDetails.stats.coordinators,
+                                    color: '#06b6d4'
+                                  },
+                                  {
+                                    label: 'Professors',
+                                    value: deptDetails.stats.professors,
+                                    color: '#3b82f6'
+                                  }
+                                ]}
+                              />
                             </CardContent>
                           </Card>
                         </div>
@@ -1223,7 +1247,10 @@ export default function ChairmanDashboard() {
                 <Card 
                   key={user.id}
                   className="cursor-pointer hover:bg-gray-50 transition-colors"
-                  onClick={() => router.push(`/dashboard/users/${user.id}`)}
+                  onClick={() => {
+                    setSelectedUserForDetails(user);
+                    setIsUserDetailsModalOpen(true);
+                  }}
                 >
                   <CardContent className="pt-4">
                     <div className="flex justify-between items-start">
@@ -1592,6 +1619,16 @@ export default function ChairmanDashboard() {
           </div>
         </div>
       )}
+
+      {/* User Details Modal */}
+      <UserDetailsModal
+        user={selectedUserForDetails}
+        isOpen={isUserDetailsModalOpen}
+        onClose={() => {
+          setIsUserDetailsModalOpen(false);
+          setSelectedUserForDetails(null);
+        }}
+      />
     </div>
   );
 }

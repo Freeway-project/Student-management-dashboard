@@ -9,6 +9,7 @@ import { Building, Users, AlertCircle, FileText, TrendingUp, Filter, UserPlus, U
 import { toast } from 'sonner';
 import StatsOverview from './shared/StatsOverview';
 import TasksManagement from './shared/TasksManagement';
+import UserDetailsModal from './shared/UserDetailsModal';
 import { useAuth } from '@/lib/auth-context';
 
 interface Department {
@@ -70,6 +71,8 @@ export default function ViceChairmanDashboard() {
   const [departmentFilter, setDepartmentFilter] = useState('');
   const [selectedDepartmentId, setSelectedDepartmentId] = useState<string | null>(null);
   const [selectedUserId, setSelectedUserId] = useState<string | null>(null);
+  const [selectedUserForDetails, setSelectedUserForDetails] = useState<User | null>(null);
+  const [isUserDetailsModalOpen, setIsUserDetailsModalOpen] = useState(false);
 
   const [newDepartment, setNewDepartment] = useState({
     name: '',
@@ -603,7 +606,10 @@ export default function ViceChairmanDashboard() {
                             <div 
                               key={user.id} 
                               className="flex items-center justify-between p-3 border rounded cursor-pointer hover:bg-gray-50 transition-colors"
-                              onClick={() => setSelectedUserId(user.id)}
+                              onClick={() => {
+                                setSelectedUserForDetails(user);
+                                setIsUserDetailsModalOpen(true);
+                              }}
                             >
                               <div className="space-y-1">
                                 <div className="flex items-center gap-2">
@@ -924,7 +930,10 @@ export default function ViceChairmanDashboard() {
                 <Card 
                   key={user.id}
                   className="cursor-pointer hover:bg-gray-50 transition-colors"
-                  onClick={() => setSelectedUserId(user.id)}
+                  onClick={() => {
+                    setSelectedUserForDetails(user);
+                    setIsUserDetailsModalOpen(true);
+                  }}
                 >
                   <CardContent className="pt-4">
                     <div className="flex justify-between items-start">
@@ -1324,6 +1333,16 @@ export default function ViceChairmanDashboard() {
           </div>
         </div>
       )}
+
+      {/* User Details Modal */}
+      <UserDetailsModal
+        user={selectedUserForDetails}
+        isOpen={isUserDetailsModalOpen}
+        onClose={() => {
+          setIsUserDetailsModalOpen(false);
+          setSelectedUserForDetails(null);
+        }}
+      />
     </div>
   );
 }

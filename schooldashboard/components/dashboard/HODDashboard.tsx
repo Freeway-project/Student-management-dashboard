@@ -13,6 +13,7 @@ import { Button } from '@/components/ui/button';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { FileCheck, CheckSquare, Clock, AlertCircle, Upload, File, X, RefreshCw, Plus, Building2 } from 'lucide-react';
 import CreateTaskForm from '@/components/tasks/CreateTaskForm';
+import UserDetailsModal from './shared/UserDetailsModal';
 
 interface Deliverable {
   type: 'PDF' | 'EXCEL' | 'URL';
@@ -73,6 +74,8 @@ export default function HODDashboard() {
   const [uploadProgress, setUploadProgress] = useState<{[key: number]: number}>({});
   const [submissionMessage, setSubmissionMessage] = useState('');
   const [showCreateTask, setShowCreateTask] = useState(false);
+  const [selectedUserForDetails, setSelectedUserForDetails] = useState<User | null>(null);
+  const [isUserDetailsModalOpen, setIsUserDetailsModalOpen] = useState(false);
 
   // Helper function to check if user is assigned to task
   const isUserAssignedToTask = (task: Task, userId: string) => {
@@ -658,7 +661,24 @@ export default function HODDashboard() {
                 </Button>
               </CardTitle>
               <CardDescription>
-                Assigned by: {selectedTask.assignedBy.name} ({selectedTask.assignedBy.email})
+                Assigned by:
+                <span
+                  className="cursor-pointer text-blue-600 hover:underline ml-1"
+                  onClick={() => {
+                    setSelectedUserForDetails({
+                      id: selectedTask.assignedBy.id,
+                      name: selectedTask.assignedBy.name,
+                      email: selectedTask.assignedBy.email,
+                      role: selectedTask.assignedBy.role,
+                      department: null,
+                      supervisor: null,
+                      lastLoginAt: null
+                    } as any);
+                    setIsUserDetailsModalOpen(true);
+                  }}
+                >
+                  {selectedTask.assignedBy.name} ({selectedTask.assignedBy.email}) →
+                </span>
               </CardDescription>
             </CardHeader>
             <CardContent className="space-y-4">
@@ -693,8 +713,23 @@ export default function HODDashboard() {
                 <h4 className="font-semibold mb-1">Assigned To</h4>
                 <div className="flex flex-wrap gap-2">
                   {selectedTask.assignedTo.map((assignee, index) => (
-                    <span key={index} className="px-2 py-1 rounded-full text-xs bg-blue-100 text-blue-800">
-                      {assignee.name} ({assignee.role})
+                    <span
+                      key={index}
+                      className="px-2 py-1 rounded-full text-xs bg-blue-100 text-blue-800 cursor-pointer hover:bg-blue-200 transition-colors"
+                      onClick={() => {
+                        setSelectedUserForDetails({
+                          id: assignee.id,
+                          name: assignee.name,
+                          email: assignee.email,
+                          role: assignee.role,
+                          department: null,
+                          supervisor: null,
+                          lastLoginAt: null
+                        } as any);
+                        setIsUserDetailsModalOpen(true);
+                      }}
+                    >
+                      {assignee.name} ({assignee.role}) →
                     </span>
                   ))}
                 </div>
@@ -846,6 +881,16 @@ export default function HODDashboard() {
           </Card>
         </div>
       )}
+
+      {/* User Details Modal */}
+      <UserDetailsModal
+        user={selectedUserForDetails}
+        isOpen={isUserDetailsModalOpen}
+        onClose={() => {
+          setIsUserDetailsModalOpen(false);
+          setSelectedUserForDetails(null);
+        }}
+      />
     </div>
   );
 }

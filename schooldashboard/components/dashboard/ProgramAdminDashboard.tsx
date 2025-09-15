@@ -15,6 +15,7 @@ import {
   RefreshCw
 } from 'lucide-react';
 import { Input } from '@/components/ui/input';
+import UserDetailsModal from './shared/UserDetailsModal';
 
 interface User {
   id: string;
@@ -72,6 +73,8 @@ export default function ProgramAdminDashboard() {
     departmentId: ''
   });
   const [message, setMessage] = useState('');
+  const [selectedUserForDetails, setSelectedUserForDetails] = useState<User | null>(null);
+  const [isUserDetailsModalOpen, setIsUserDetailsModalOpen] = useState(false);
 
   useEffect(() => {
     fetchHierarchyData();
@@ -355,7 +358,14 @@ export default function ProgramAdminDashboard() {
             <CardContent>
               <div className="space-y-2 max-h-[600px] overflow-y-auto">
                 {filteredUsers.map(user => (
-                  <div key={user.id} className="flex items-center justify-between p-4 border rounded-lg hover:bg-gray-50">
+                  <div
+                    key={user.id}
+                    className="flex items-center justify-between p-4 border rounded-lg hover:bg-gray-50 cursor-pointer transition-colors"
+                    onClick={() => {
+                      setSelectedUserForDetails(user);
+                      setIsUserDetailsModalOpen(true);
+                    }}
+                  >
                     <div className="flex items-center gap-4">
                       <div className="flex items-center gap-2">
                         {user.role === 'PROGRAM_ADMIN' && <Crown className="h-4 w-4 text-yellow-500" />}
@@ -385,12 +395,17 @@ export default function ProgramAdminDashboard() {
                         )}
                       </div>
                     </div>
-                    <div className="text-sm text-gray-400">
-                      {user.lastLoginAt ? (
-                        <>Last login: {new Date(user.lastLoginAt).toLocaleDateString()}</>
-                      ) : (
-                        'Never logged in'
-                      )}
+                    <div className="text-right">
+                      <div className="text-sm text-gray-400">
+                        {user.lastLoginAt ? (
+                          <>Last login: {new Date(user.lastLoginAt).toLocaleDateString()}</>
+                        ) : (
+                          'Never logged in'
+                        )}
+                      </div>
+                      <div className="text-xs text-blue-600 mt-1">
+                        Click to view details →
+                      </div>
                     </div>
                   </div>
                 ))}
@@ -475,6 +490,16 @@ export default function ProgramAdminDashboard() {
           </div>
         </TabsContent>
       </Tabs>
+
+      {/* User Details Modal */}
+      <UserDetailsModal
+        user={selectedUserForDetails}
+        isOpen={isUserDetailsModalOpen}
+        onClose={() => {
+          setIsUserDetailsModalOpen(false);
+          setSelectedUserForDetails(null);
+        }}
+      />
     </div>
   );
 }

@@ -61,7 +61,7 @@ export default function StatsOverview({ departments, users, tasks, loading }: St
   if (loading) {
     return (
       <div className="space-y-4">
-        <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
+        <div className="grid gap-4 md:grid-cols-2">
           {[1, 2, 3, 4].map((i) => (
             <Card key={i}>
               <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
@@ -82,7 +82,7 @@ export default function StatsOverview({ departments, users, tasks, loading }: St
   return (
     <div className="space-y-4">
       {/* Main Stats Cards */}
-      <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
+      <div className="grid gap-4 md:grid-cols-2">
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
             <CardTitle className="text-sm font-medium">Departments</CardTitle>
@@ -92,7 +92,13 @@ export default function StatsOverview({ departments, users, tasks, loading }: St
             <div className="text-2xl font-bold">
               {Array.isArray(departments) ? departments.filter(d => d.isActive).length : 0}
             </div>
-            <p className="text-xs text-muted-foreground">Active departments</p>
+            <p className="text-xs text-muted-foreground mb-2">Active departments</p>
+            <div className="w-full bg-gray-200 rounded-full h-2">
+              <div
+                className="bg-blue-600 h-2 rounded-full transition-all duration-300"
+                style={{ width: `${Array.isArray(departments) ? Math.min((departments.filter(d => d.isActive).length / Math.max(departments.length, 1)) * 100, 100) : 0}%` }}
+              ></div>
+            </div>
           </CardContent>
         </Card>
 
@@ -103,7 +109,13 @@ export default function StatsOverview({ departments, users, tasks, loading }: St
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold">{getTotalActiveUsers()}</div>
-            <p className="text-xs text-muted-foreground">Total staff</p>
+            <p className="text-xs text-muted-foreground mb-2">Total staff</p>
+            <div className="w-full bg-gray-200 rounded-full h-2">
+              <div
+                className="bg-green-600 h-2 rounded-full transition-all duration-300"
+                style={{ width: `${getTotalActiveUsers() > 0 ? Math.min((getTotalActiveUsers() / 100) * 100, 100) : 0}%` }}
+              ></div>
+            </div>
           </CardContent>
         </Card>
 
@@ -114,7 +126,13 @@ export default function StatsOverview({ departments, users, tasks, loading }: St
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold">{getTotalPendingTasks()}</div>
-            <p className="text-xs text-muted-foreground">Awaiting completion</p>
+            <p className="text-xs text-muted-foreground mb-2">Awaiting completion</p>
+            <div className="w-full bg-gray-200 rounded-full h-2">
+              <div
+                className="bg-orange-500 h-2 rounded-full transition-all duration-300"
+                style={{ width: `${tasks.length > 0 ? (getTotalPendingTasks() / tasks.length) * 100 : 0}%` }}
+              ></div>
+            </div>
           </CardContent>
         </Card>
 
@@ -125,7 +143,13 @@ export default function StatsOverview({ departments, users, tasks, loading }: St
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold">{getCompletedTasksPercentage()}%</div>
-            <p className="text-xs text-muted-foreground">Overall completion rate</p>
+            <p className="text-xs text-muted-foreground mb-2">Overall completion rate</p>
+            <div className="w-full bg-gray-200 rounded-full h-2">
+              <div
+                className="bg-green-600 h-2 rounded-full transition-all duration-300"
+                style={{ width: `${getCompletedTasksPercentage()}%` }}
+              ></div>
+            </div>
           </CardContent>
         </Card>
       </div>
@@ -169,12 +193,52 @@ export default function StatsOverview({ departments, users, tasks, loading }: St
                   </div>
                 </div>
                 {deptStat.total > 0 && (
-                  <div className="mt-3">
-                    <div className="w-full bg-gray-200 rounded-full h-2">
-                      <div 
-                        className="bg-green-600 h-2 rounded-full" 
-                        style={{ width: `${deptStat.completionRate}%` }}
-                      ></div>
+                  <div className="mt-4">
+                    <div className="text-xs text-muted-foreground mb-2">Task Distribution</div>
+                    <div className="space-y-2">
+                      {/* Completed Bar */}
+                      <div className="flex items-center">
+                        <div className="w-16 text-xs text-green-600">Completed</div>
+                        <div className="flex-1 mx-2">
+                          <div className="bg-gray-200 rounded h-3">
+                            <div
+                              className="bg-green-600 h-3 rounded transition-all duration-300"
+                              style={{ width: `${deptStat.total > 0 ? (deptStat.completed / deptStat.total) * 100 : 0}%` }}
+                            ></div>
+                          </div>
+                        </div>
+                        <div className="w-8 text-xs text-right">{deptStat.completed}</div>
+                      </div>
+
+                      {/* Pending Bar */}
+                      <div className="flex items-center">
+                        <div className="w-16 text-xs text-yellow-600">Pending</div>
+                        <div className="flex-1 mx-2">
+                          <div className="bg-gray-200 rounded h-3">
+                            <div
+                              className="bg-yellow-500 h-3 rounded transition-all duration-300"
+                              style={{ width: `${deptStat.total > 0 ? (deptStat.pending / deptStat.total) * 100 : 0}%` }}
+                            ></div>
+                          </div>
+                        </div>
+                        <div className="w-8 text-xs text-right">{deptStat.pending}</div>
+                      </div>
+
+                      {/* Overdue Bar */}
+                      {deptStat.overdue > 0 && (
+                        <div className="flex items-center">
+                          <div className="w-16 text-xs text-red-600">Overdue</div>
+                          <div className="flex-1 mx-2">
+                            <div className="bg-gray-200 rounded h-3">
+                              <div
+                                className="bg-red-600 h-3 rounded transition-all duration-300"
+                                style={{ width: `${deptStat.total > 0 ? (deptStat.overdue / deptStat.total) * 100 : 0}%` }}
+                              ></div>
+                            </div>
+                          </div>
+                          <div className="w-8 text-xs text-right">{deptStat.overdue}</div>
+                        </div>
+                      )}
                     </div>
                   </div>
                 )}

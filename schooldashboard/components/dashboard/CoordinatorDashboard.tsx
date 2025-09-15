@@ -13,6 +13,7 @@ import { Button } from '@/components/ui/button';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { CheckSquare, Clock, AlertCircle, Upload, File, X, RefreshCw, Plus, Users } from 'lucide-react';
 import CreateTaskForm from '@/components/tasks/CreateTaskForm';
+import UserDetailsModal from './shared/UserDetailsModal';
 
 interface Deliverable {
   type: 'PDF' | 'EXCEL' | 'URL';
@@ -73,7 +74,9 @@ export default function CoordinatorDashboard() {
   const [submitting, setSubmitting] = useState(false);
   const [submissionMessage, setSubmissionMessage] = useState('');
   const [showCreateTask, setShowCreateTask] = useState(false);
-  
+  const [selectedUserForDetails, setSelectedUserForDetails] = useState<User | null>(null);
+  const [isUserDetailsModalOpen, setIsUserDetailsModalOpen] = useState(false);
+
   // Helper function to check if user is assigned to task
   const isUserAssignedToTask = (task: Task, userId: string) => {
     // Check new assignments structure
@@ -657,7 +660,24 @@ export default function CoordinatorDashboard() {
                 </Button>
               </CardTitle>
               <CardDescription>
-                Assigned by: {selectedTask.assignedBy.name} ({selectedTask.assignedBy.email})
+                Assigned by:
+                <span
+                  className="cursor-pointer text-blue-600 hover:underline ml-1"
+                  onClick={() => {
+                    setSelectedUserForDetails({
+                      id: selectedTask.assignedBy.id,
+                      name: selectedTask.assignedBy.name,
+                      email: selectedTask.assignedBy.email,
+                      role: selectedTask.assignedBy.role,
+                      department: null,
+                      supervisor: null,
+                      lastLoginAt: null
+                    } as any);
+                    setIsUserDetailsModalOpen(true);
+                  }}
+                >
+                  {selectedTask.assignedBy.name} ({selectedTask.assignedBy.email}) →
+                </span>
               </CardDescription>
             </CardHeader>
             <CardContent className="space-y-4">
@@ -834,6 +854,16 @@ export default function CoordinatorDashboard() {
           </Card>
         </div>
       )}
+
+      {/* User Details Modal */}
+      <UserDetailsModal
+        user={selectedUserForDetails}
+        isOpen={isUserDetailsModalOpen}
+        onClose={() => {
+          setIsUserDetailsModalOpen(false);
+          setSelectedUserForDetails(null);
+        }}
+      />
     </div>
   );
 }
