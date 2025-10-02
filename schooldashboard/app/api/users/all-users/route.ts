@@ -47,7 +47,7 @@ export async function GET(request: NextRequest) {
     let users = await User.find(query)
       .populate('departmentId', 'name code')
       .populate('supervisorId', 'name email role')
-      .select('name email role status departmentId supervisorId lastLoginAt createdAt phone bio departmentRoles')
+      .select('name email role status departmentId supervisorId lastLoginAt createdAt phone bio profilePicture departmentRoles')
       .sort({ role: 1, name: 1 });
 
     // Apply search filter (after fetching to handle populated fields)
@@ -97,6 +97,7 @@ export async function GET(request: NextRequest) {
         email: user.email,
         role: user.role,
         status: user.status,
+        profilePicture: user.profilePicture || null,
         department: user.departmentId ? {
           id: user.departmentId._id,
           name: user.departmentId.name,

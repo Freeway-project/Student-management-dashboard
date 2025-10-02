@@ -96,6 +96,7 @@ export async function GET(request: NextRequest) {
         name: userObj.name,
         email: userObj.email,
         role: userObj.role,
+        profilePicture: userObj.profilePicture || null,
         department,
         supervisor,
         departmentRoles: userObj.departmentRoles || [],
@@ -201,6 +202,7 @@ export async function POST(request: NextRequest) {
       name: userObj.name,
       email: userObj.email,
       role: userObj.role,
+      profilePicture: userObj.profilePicture || null,
       department: userObj.departmentId ? {
         id: userObj.departmentId._id,
         name: userObj.departmentId.name,

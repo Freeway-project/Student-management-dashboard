@@ -51,6 +51,7 @@ export async function POST(request: NextRequest) {
       email: user.email,
       role: user.role,
       status: user.status,
+      profilePicture: user.profilePicture || null,
       department: user.departmentId ? {
         id: user.departmentId._id.toString(),
         name: user.departmentId.name,
