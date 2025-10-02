@@ -22,7 +22,8 @@ const UserSchema = new Schema({
   // Contact info (optional)
   phone: String,
   bio: String,
-  
+  profilePicture: String, // URL to profile picture
+
   // Login tracking
   lastLoginAt: Date,
   

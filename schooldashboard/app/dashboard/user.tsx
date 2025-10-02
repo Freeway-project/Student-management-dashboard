@@ -1,8 +1,6 @@
 'use client';
 
-import { Button } from '@/components/ui/button';
 import { useAuth } from '@/lib/auth-context';
-import Image from 'next/image';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -12,55 +10,70 @@ import {
   DropdownMenuTrigger
 } from '@/components/ui/dropdown-menu';
 import Link from 'next/link';
+import { AvatarDisplay } from '@/components/ui/avatar-upload';
 
 export function User() {
   const { user, logout, isLoading } = useAuth();
 
   if (isLoading) {
     return (
-      <Button variant="outline" size="icon" className="overflow-hidden rounded-full">
-        <div className="w-9 h-9 bg-gray-200 rounded-full animate-pulse" />
-      </Button>
+      <div className="h-10 w-10 rounded-full bg-gray-200 animate-pulse" />
     );
   }
 
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <Button
-          variant="outline"
-          size="icon"
-          className="overflow-hidden rounded-full"
+        <button
+          className="relative h-10 w-10 rounded-full overflow-hidden focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 transition-all hover:ring-2 hover:ring-blue-300 hover:ring-offset-2"
         >
-          <Image
-            src="/placeholder-user.jpg"
-            width={36}
-            height={36}
-            alt="Avatar"
-            className="overflow-hidden rounded-full"
+          <AvatarDisplay
+            imageUrl={user?.profilePicture}
+            name={user?.name || 'User'}
+            size="md"
+            className="border-0"
           />
-        </Button>
+        </button>
       </DropdownMenuTrigger>
-      <DropdownMenuContent align="end">
+      <DropdownMenuContent align="end" className="w-56">
         <DropdownMenuLabel>
           {user ? (
-        <>
-          <div>{user.name}</div>
-          <div className="text-xs text-muted-foreground">{user.email}</div>
-          <div className="text-xs text-muted-foreground capitalize">{user.role}</div>
-        </>
+            <div className="flex items-center gap-3">
+              <AvatarDisplay
+                imageUrl={user.profilePicture}
+                name={user.name}
+                size="sm"
+              />
+              <div className="flex flex-col space-y-1">
+                <div className="font-medium">{user.name}</div>
+                <div className="text-xs text-muted-foreground">{user.email}</div>
+                <div className="text-xs text-muted-foreground capitalize">
+                  {user.role.replace('_', ' ').toLowerCase()}
+                </div>
+              </div>
+            </div>
           ) : (
-        'My Account'
+            'My Account'
           )}
         </DropdownMenuLabel>
         <DropdownMenuSeparator />
+        {user && (
+          <>
+            <DropdownMenuItem asChild>
+              <Link href="/dashboard/profile" className="cursor-pointer">
+                Edit Profile
+              </Link>
+            </DropdownMenuItem>
+            <DropdownMenuSeparator />
+          </>
+        )}
         {user ? (
-          <DropdownMenuItem onClick={logout}>
+          <DropdownMenuItem onClick={logout} className="cursor-pointer text-red-600">
             Sign Out
           </DropdownMenuItem>
         ) : (
-          <DropdownMenuItem>
-            <Link href="/login">Sign In</Link>
+          <DropdownMenuItem asChild>
+            <Link href="/login" className="cursor-pointer">Sign In</Link>
           </DropdownMenuItem>
         )}
       </DropdownMenuContent>

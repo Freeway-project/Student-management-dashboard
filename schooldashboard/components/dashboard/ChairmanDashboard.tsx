@@ -5,7 +5,7 @@ import { useRouter } from 'next/navigation';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Button } from '@/components/ui/button';
-import { Building, Users, AlertCircle, Filter, UserPlus, CheckSquare, Plus, User } from 'lucide-react';
+import { Building, Users, AlertCircle, Filter, UserPlus, CheckSquare, Plus, User, Building2, Users2, ListChecks, Calendar } from 'lucide-react';
 import { toast } from 'sonner';
 import Link from 'next/link';
 import TaskFilters from '@/components/tasks/TaskFilters';
@@ -18,6 +18,7 @@ import TasksManagement from './shared/TasksManagement';
 import UserDetailsModal from './shared/UserDetailsModal';
 import SimpleBarChart from './shared/VerticalBarChart';
 import DashboardSidebar from './DashboardSidebar';
+import { AvatarDisplay } from '@/components/ui/avatar-upload';
 
 interface Department {
   _id: string;
@@ -69,6 +70,20 @@ interface ChairmanDashboardProps {
   allowedTabs?: string[];
   defaultTab?: string;
 }
+
+// Color palette for departments
+const departmentColors = [
+  { bg: 'bg-blue-50', border: 'border-blue-200', text: 'text-blue-700', icon: 'text-blue-600', gradient: 'from-blue-500 to-blue-600' },
+  { bg: 'bg-purple-50', border: 'border-purple-200', text: 'text-purple-700', icon: 'text-purple-600', gradient: 'from-purple-500 to-purple-600' },
+  { bg: 'bg-green-50', border: 'border-green-200', text: 'text-green-700', icon: 'text-green-600', gradient: 'from-green-500 to-green-600' },
+  { bg: 'bg-orange-50', border: 'border-orange-200', text: 'text-orange-700', icon: 'text-orange-600', gradient: 'from-orange-500 to-orange-600' },
+  { bg: 'bg-pink-50', border: 'border-pink-200', text: 'text-pink-700', icon: 'text-pink-600', gradient: 'from-pink-500 to-pink-600' },
+  { bg: 'bg-indigo-50', border: 'border-indigo-200', text: 'text-indigo-700', icon: 'text-indigo-600', gradient: 'from-indigo-500 to-indigo-600' },
+];
+
+const getDepartmentColor = (index: number) => {
+  return departmentColors[index % departmentColors.length];
+};
 
 export default function ChairmanDashboard({
   userRole = 'CHAIRMAN',
@@ -729,8 +744,13 @@ export default function ChairmanDashboard({
                               }}
                             >
                               <CardContent className="pt-4">
-                                <div className="flex justify-between items-start">
-                                  <div className="space-y-2">
+                                <div className="flex items-start gap-4">
+                                  <AvatarDisplay
+                                    imageUrl={(user as any).profilePicture}
+                                    name={user.name}
+                                    size="lg"
+                                  />
+                                  <div className="flex-1 space-y-2">
                                     <div className="flex items-center gap-2">
                                       <h4 className="font-semibold">{user.name}</h4>
                                       <span className={`px-2 py-1 text-xs rounded ${
@@ -755,8 +775,8 @@ export default function ChairmanDashboard({
                                       </p>
                                     )}
                                   </div>
-                                  <div className="text-xs text-blue-600">
-                                    Click to view details →
+                                  <div className="text-xs text-blue-600 self-center">
+                                    Click to view →
                                   </div>
                                 </div>
                               </CardContent>
@@ -1259,12 +1279,19 @@ export default function ChairmanDashboard({
                   }}
                 >
                   <CardContent className="pt-4">
-                    <div className="flex justify-between items-start">
-                      <div className="space-y-2">
-                        <div className="flex items-center gap-2">
-                          <h4 className="font-semibold text-blue-600">
-                            {user.name}
-                          </h4>
+                    <div className="flex items-start gap-4">
+                      <AvatarDisplay
+                        imageUrl={(user as any).profilePicture}
+                        name={user.name}
+                        size="lg"
+                      />
+                      <div className="flex-1">
+                        <div className="flex justify-between items-start">
+                          <div className="space-y-2">
+                            <div className="flex items-center gap-2">
+                              <h4 className="font-semibold text-blue-600">
+                                {user.name}
+                              </h4>
                           <span className={`px-2 py-1 text-xs rounded ${
                             user.role === 'HOD' ? 'bg-purple-100 text-purple-800' :
                             user.role === 'PROFESSOR' ? 'bg-blue-100 text-blue-800' :
@@ -1315,28 +1342,30 @@ export default function ChairmanDashboard({
                           </p>
                         )}
                       </div>
-                      <div className="flex gap-2 items-center">
-                        <span className="text-xs text-blue-600 mr-auto">Click to view details →</span>
-                        <Button 
-                          variant="outline" 
-                          size="sm" 
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            handleEditUser(user);
-                          }}
-                        >
-                          Edit
-                        </Button>
-                        <Button 
-                          variant="destructive" 
-                          size="sm" 
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            handleDeleteUser(user.id);
-                          }}
-                        >
-                          Delete
-                        </Button>
+                          <div className="flex gap-2 items-center mt-4">
+                            <span className="text-xs text-blue-600 mr-auto">Click to view details →</span>
+                            <Button
+                              variant="outline"
+                              size="sm"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                handleEditUser(user);
+                              }}
+                            >
+                              Edit
+                            </Button>
+                            <Button
+                              variant="destructive"
+                              size="sm"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                handleDeleteUser(user.id);
+                              }}
+                            >
+                              Delete
+                            </Button>
+                          </div>
+                        </div>
                       </div>
                     </div>
                   </CardContent>

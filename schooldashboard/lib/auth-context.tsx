@@ -8,6 +8,7 @@ interface User {
   email: string;
   role: string;
   status?: string;
+  profilePicture?: string | null;
   department?: {
     id: string;
     name: string;
@@ -21,6 +22,7 @@ interface AuthContextType {
   logout: () => void;
   isLoading: boolean;
   setUser: (user: User | null) => void;
+  refreshUser: () => Promise<void>;
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
@@ -88,8 +90,30 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     }
   };
 
+  const refreshUser = async () => {
+    if (!user) return;
+
+    try {
+      const response = await fetch(`/api/users/${user.id}`);
+      if (response.ok) {
+        const updatedUser = await response.json();
+        setUser({
+          id: updatedUser.id,
+          name: updatedUser.name,
+          email: updatedUser.email,
+          role: updatedUser.role,
+          profilePicture: updatedUser.profilePicture,
+          department: updatedUser.department,
+          status: updatedUser.status
+        });
+      }
+    } catch (error) {
+      console.error('Failed to refresh user:', error);
+    }
+  };
+
   return (
-    <AuthContext.Provider value={{ user, login, logout, isLoading, setUser }}>
+    <AuthContext.Provider value={{ user, login, logout, isLoading, setUser, refreshUser }}>
       {children}
     </AuthContext.Provider>
   );

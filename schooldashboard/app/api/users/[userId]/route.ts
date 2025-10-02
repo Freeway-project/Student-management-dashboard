@@ -3,6 +3,50 @@ import User from '@/models/User';
 import Department from '@/models/Department';
 import { NextResponse } from 'next/server';
 
+export async function GET(req: Request, context: any) {
+  try {
+    await connectDB();
+
+    const { userId } = context.params;
+
+    if (!userId) {
+      return NextResponse.json({ error: 'User ID is required' }, { status: 400 });
+    }
+
+    const user = await User.findById(userId).populate('departmentId', 'name code');
+
+    if (!user) {
+      return NextResponse.json({ error: 'User not found' }, { status: 404 });
+    }
+
+    // Return user data
+    const userData = {
+      id: user._id.toString(),
+      name: user.name,
+      email: user.email,
+      role: user.role,
+      department: user.departmentId ? {
+        id: user.departmentId._id.toString(),
+        name: user.departmentId.name,
+        code: user.departmentId.code
+      } : null,
+      supervisor: user.supervisorId || null,
+      lastLoginAt: user.lastLoginAt || null,
+      createdAt: user.createdAt,
+      phone: user.phone || '',
+      bio: user.bio || '',
+      profilePicture: user.profilePicture || null,
+      departmentRoles: user.departmentRoles || []
+    };
+
+    return NextResponse.json(userData);
+
+  } catch (error: any) {
+    console.error('Error fetching user:', error);
+    return NextResponse.json({ error: 'Internal server error' }, { status: 500 });
+  }
+}
+
 export async function PATCH(req: Request, context: any) {
   try {
     await connectDB();
@@ -37,6 +81,11 @@ export async function PATCH(req: Request, context: any) {
       role: updateData.role,
       departmentId: updateData.departmentId,
     };
+
+    // Include profile picture if provided
+    if (updateData.profilePicture !== undefined) {
+      updateFields.profilePicture = updateData.profilePicture;
+    }
 
     // Handle multi-department roles
     if (updateData.departmentRoles && Array.isArray(updateData.departmentRoles)) {
@@ -74,6 +123,7 @@ export async function PATCH(req: Request, context: any) {
       createdAt: updatedUser.createdAt,
       phone: updatedUser.phone || '',
       bio: updatedUser.bio || '',
+      profilePicture: updatedUser.profilePicture || null,
       // Include multi-department info
       allDepartments: updatedUser.getAllDepartments ? updatedUser.getAllDepartments().map((dId: any) => dId.toString()) : [],
       departmentRoles: updatedUser.departmentRoles || []
