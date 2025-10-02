@@ -17,6 +17,7 @@ import StatsOverview from './shared/StatsOverview';
 import TasksManagement from './shared/TasksManagement';
 import UserDetailsModal from './shared/UserDetailsModal';
 import SimpleBarChart from './shared/VerticalBarChart';
+import DashboardSidebar from './DashboardSidebar';
 
 interface Department {
   _id: string;
@@ -154,6 +155,9 @@ export default function ChairmanDashboard({
   const [creatingTask, setCreatingTask] = useState(false);
   const [selectedUserForDetails, setSelectedUserForDetails] = useState<User | null>(null);
   const [isUserDetailsModalOpen, setIsUserDetailsModalOpen] = useState(false);
+
+  // Active tab state for sidebar
+  const [activeTab, setActiveTab] = useState(defaultTab);
 
   const fetchDepartments = async () => {
     try {
@@ -620,45 +624,43 @@ export default function ChairmanDashboard({
   });
 
   return (
-    <div className="flex-1  space-y-4 p-4 md:p-8 pt-6">
-      <div className="flex items-center justify-between space-y-2">
-        <h2 className="text-3xl font-bold tracking-tight">{title}</h2>
-      </div>
+    <div className="flex h-full">
+      <DashboardSidebar
+        allowedTabs={allowedTabs}
+        activeTab={activeTab}
+        onTabChange={setActiveTab}
+        userRole={userRole}
+      />
 
-
-
-      {notification && (
-        <div className={`p-4 rounded-md flex items-center gap-2 ${
-          notification.type === 'success' 
-            ? 'bg-green-50 text-green-800 border border-green-200' 
-            : 'bg-red-50 text-red-800 border border-red-200'
-        }`}>
-          <AlertCircle className="h-4 w-4" />
-          {notification.message}
+      <div className="flex-1 space-y-4 p-4 md:p-8 pt-6 overflow-y-auto">
+        <div className="flex items-center justify-between space-y-2">
+          <h2 className="text-3xl font-bold tracking-tight">{title}</h2>
         </div>
-      )}
 
-      <Tabs defaultValue={defaultTab} className="space-y-4">
-        <TabsList>
-          {allowedTabs.includes('overview') && <TabsTrigger value="overview">Overview</TabsTrigger>}
-          {allowedTabs.includes('departments') && <TabsTrigger value="departments">Departments</TabsTrigger>}
-          {allowedTabs.includes('create-department') && <TabsTrigger value="create-department">Create Department</TabsTrigger>}
-          {allowedTabs.includes('users') && <TabsTrigger value="users">All Users</TabsTrigger>}
-          {allowedTabs.includes('create-user') && <TabsTrigger value="create-user">Create User</TabsTrigger>}
-          {allowedTabs.includes('all-tasks') && <TabsTrigger value="all-tasks">All Tasks</TabsTrigger>}
-          {allowedTabs.includes('create-task') && <TabsTrigger value="create-task">Create Task</TabsTrigger>}
-        </TabsList>
+        {notification && (
+          <div className={`p-4 rounded-md flex items-center gap-2 ${
+            notification.type === 'success'
+              ? 'bg-green-50 text-green-800 border border-green-200'
+              : 'bg-red-50 text-red-800 border border-red-200'
+          }`}>
+            <AlertCircle className="h-4 w-4" />
+            {notification.message}
+          </div>
+        )}
 
-        <TabsContent value="overview" className="space-y-4">
-          <StatsOverview 
-            departments={departments}
-            users={users}
-            tasks={tasks}
-            loading={loading || usersLoading || tasksLoading}
-          />
-        </TabsContent>
+        {activeTab === 'overview' && (
+          <div className="space-y-4">
+            <StatsOverview
+              departments={departments}
+              users={users}
+              tasks={tasks}
+              loading={loading || usersLoading || tasksLoading}
+            />
+          </div>
+        )}
 
-        <TabsContent value="departments" className="space-y-4">
+        {activeTab === 'departments' && (
+          <div className="space-y-4">
           {selectedDepartmentId ? (
             <>
               {/* Department Detail View */}
@@ -908,9 +910,11 @@ export default function ChairmanDashboard({
               )}
             </>
           )}
-        </TabsContent>
+          </div>
+        )}
 
-        <TabsContent value="create-department" className="space-y-4">
+        {activeTab === 'create-department' && (
+          <div className="space-y-4">
           <Card className="max-w-lg">
             <CardHeader>
               <CardTitle>Create New Department</CardTitle>
@@ -961,9 +965,11 @@ export default function ChairmanDashboard({
               </form>
             </CardContent>
           </Card>
-        </TabsContent>
+          </div>
+        )}
 
-        <TabsContent value="users" className="space-y-4">
+        {activeTab === 'users' && (
+          <div className="space-y-4">
           {selectedUserId ? (
             <>
               {/* User Detail View */}
@@ -1340,9 +1346,11 @@ export default function ChairmanDashboard({
           )}
             </>
           )}
-        </TabsContent>
+          </div>
+        )}
 
-        <TabsContent value="create-user" className="space-y-4">
+        {activeTab === 'create-user' && (
+          <div className="space-y-4">
           <Card className="max-w-lg">
             <CardHeader>
               <CardTitle>Create New User</CardTitle>
@@ -1425,24 +1433,28 @@ export default function ChairmanDashboard({
               </form>
             </CardContent>
           </Card>
-        </TabsContent>
+          </div>
+        )}
 
-        <TabsContent value="all-tasks" className="space-y-4">
-          <TasksManagement
-            tasks={tasks}
-            users={users}
-            departments={departments}
-            currentUser={currentUser}
-            onRefresh={() => {
-              fetchDepartments();
-              fetchUsers();
-              fetchTasks();
-            }}
-            loading={tasksLoading}
-          />
-        </TabsContent>
+        {activeTab === 'all-tasks' && (
+          <div className="space-y-4">
+            <TasksManagement
+              tasks={tasks}
+              users={users}
+              departments={departments}
+              currentUser={currentUser}
+              onRefresh={() => {
+                fetchDepartments();
+                fetchUsers();
+                fetchTasks();
+              }}
+              loading={tasksLoading}
+            />
+          </div>
+        )}
 
-        <TabsContent value="create-task" className="space-y-4">
+        {activeTab === 'create-task' && (
+          <div className="space-y-4">
           <div className="flex items-center justify-between">
             <h3 className="text-lg font-medium flex items-center gap-2">
               <Plus className="h-5 w-5" />
@@ -1461,8 +1473,8 @@ export default function ChairmanDashboard({
             creating={creatingTask}
             departments={departments}
           />
-        </TabsContent>
-      </Tabs>
+          </div>
+        )}
 
       {/* Edit User Modal */}
       {editingUser && (
@@ -1620,15 +1632,16 @@ export default function ChairmanDashboard({
         </div>
       )}
 
-      {/* User Details Modal */}
-      <UserDetailsModal
-        user={selectedUserForDetails}
-        isOpen={isUserDetailsModalOpen}
-        onClose={() => {
-          setIsUserDetailsModalOpen(false);
-          setSelectedUserForDetails(null);
-        }}
-      />
+        {/* User Details Modal */}
+        <UserDetailsModal
+          user={selectedUserForDetails}
+          isOpen={isUserDetailsModalOpen}
+          onClose={() => {
+            setIsUserDetailsModalOpen(false);
+            setSelectedUserForDetails(null);
+          }}
+        />
+      </div>
     </div>
   );
 }
