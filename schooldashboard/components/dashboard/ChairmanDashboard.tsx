@@ -788,150 +788,159 @@ export default function ChairmanDashboard({
                       </CardContent>
                     </Card>
 
-                    {/* Users and Tasks Tabs */}
-                    <Tabs defaultValue="users" className="space-y-4">
-                      <TabsList>
-                        <TabsTrigger value="users">Members ({deptDetails.stats.totalUsers})</TabsTrigger>
-                        <TabsTrigger value="tasks">Department Tasks ({deptDetails.stats.totalTasks})</TabsTrigger>
-                        <TabsTrigger value="analytics">Analytics</TabsTrigger>
-                      </TabsList>
+                    {/* Members and Tasks Section */}
+                    <div className="space-y-6">
+                      {/* Members List */}
+                      <Card>
+                        <CardHeader>
+                          <div className="flex items-center justify-between">
+                            <div>
+                              <CardTitle className="text-lg">Department Members</CardTitle>
+                              <CardDescription>{deptDetails.stats.totalUsers} total members</CardDescription>
+                            </div>
+                          </div>
+                        </CardHeader>
+                        <CardContent>
+                          <div className="grid gap-3">
+                            {deptDetails.users.map((user) => (
+                              <div
+                                key={user.id}
+                                className="flex items-center gap-4 p-4 rounded-lg border hover:border-blue-300 hover:bg-blue-50 transition-all cursor-pointer group"
+                                onClick={() => {
+                                  setSelectedUserForDetails(user);
+                                  setIsUserDetailsModalOpen(true);
+                                }}
+                              >
+                                {/* Profile Picture */}
+                                <AvatarDisplay
+                                  imageUrl={(user as any).profilePicture}
+                                  name={user.name}
+                                  size="md"
+                                />
 
-                      <TabsContent value="users" className="space-y-4">
-                        <div className="grid gap-4">
-                          {deptDetails.users.map((user) => (
-                            <Card
-                              key={user.id}
-                              className="cursor-pointer hover:bg-gray-50 transition-colors"
-                              onClick={() => {
-                                setSelectedUserForDetails(user);
-                                setIsUserDetailsModalOpen(true);
-                              }}
-                            >
-                              <CardContent className="pt-4">
-                                <div className="flex items-start gap-4">
-                                  <AvatarDisplay
-                                    imageUrl={(user as any).profilePicture}
-                                    name={user.name}
-                                    size="lg"
-                                  />
-                                  <div className="flex-1 space-y-2">
-                                    <div className="flex items-center gap-2">
-                                      <h4 className="font-semibold">{user.name}</h4>
-                                      <span className={`px-2 py-1 text-xs rounded ${
-                                        user.role === 'HOD' ? 'bg-purple-100 text-purple-800' :
-                                        user.role === 'PROFESSOR' ? 'bg-blue-100 text-blue-800' :
-                                        user.role === 'COORDINATOR' ? 'bg-green-100 text-green-800' :
-                                        'bg-gray-100 text-gray-800'
-                                      }`}>
-                                        {user.role}
-                                      </span>
-                                      {(user as any).departmentRoles && (user as any).departmentRoles.length > 0 && (
-                                        <span className="px-2 py-1 text-xs rounded bg-orange-100 text-orange-800">
-                                          Multi
-                                        </span>
-                                      )}
-                                    </div>
-                                    <p className="text-sm text-muted-foreground">{user.email}</p>
-                                    {user.phone && <p className="text-sm text-muted-foreground">Phone: {user.phone}</p>}
-                                    {user.lastLoginAt && (
-                                      <p className="text-xs text-muted-foreground">
-                                        Last login: {new Date(user.lastLoginAt).toLocaleDateString()}
-                                      </p>
-                                    )}
+                                {/* User Info */}
+                                <div className="flex-1 min-w-0">
+                                  <div className="flex items-center gap-2 mb-1">
+                                    <h4 className="font-semibold text-gray-900 truncate">{user.name}</h4>
+                                    <span className={`px-2 py-0.5 text-xs font-medium rounded-full ${
+                                      user.role === 'HOD' ? 'bg-purple-100 text-purple-700' :
+                                      user.role === 'PROFESSOR' ? 'bg-blue-100 text-blue-700' :
+                                      user.role === 'COORDINATOR' ? 'bg-green-100 text-green-700' :
+                                      'bg-gray-100 text-gray-700'
+                                    }`}>
+                                      {user.role}
+                                    </span>
                                   </div>
-                                  <div className="text-xs text-blue-600 self-center">
-                                    Click to view →
+                                  <p className="text-sm text-gray-600 truncate">{user.email}</p>
+                                  {user.phone && (
+                                    <p className="text-xs text-gray-500 mt-1">📱 {user.phone}</p>
+                                  )}
+                                </div>
+
+                                {/* Action Icon */}
+                                <div className="text-blue-600 opacity-0 group-hover:opacity-100 transition-opacity">
+                                  <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
+                                  </svg>
+                                </div>
+                              </div>
+                            ))}
+                          </div>
+                        </CardContent>
+                      </Card>
+
+                      {/* Tasks List */}
+                      <Card>
+                        <CardHeader>
+                          <div className="flex items-center justify-between">
+                            <div>
+                              <CardTitle className="text-lg">Department Tasks</CardTitle>
+                              <CardDescription>{deptDetails.stats.totalTasks} total tasks</CardDescription>
+                            </div>
+                          </div>
+                        </CardHeader>
+                        <CardContent>
+                          <Tabs defaultValue="all" className="space-y-4">
+                            <TabsList className="grid w-full grid-cols-3">
+                              <TabsTrigger value="all">All ({deptDetails.stats.totalTasks})</TabsTrigger>
+                              <TabsTrigger value="active">Active ({deptDetails.stats.activeTasks})</TabsTrigger>
+                              <TabsTrigger value="completed">Completed ({deptDetails.stats.completedTasks})</TabsTrigger>
+                            </TabsList>
+
+                            <TabsContent value="all" className="space-y-3">
+                              {deptDetails.tasks.map((task) => (
+                                <div
+                                  key={task._id}
+                                  className="flex items-start gap-3 p-3 rounded-lg border hover:border-blue-300 hover:bg-blue-50 transition-all cursor-pointer"
+                                  onClick={() => setSelectedTaskId(task._id)}
+                                >
+                                  <div className="flex-1 min-w-0">
+                                    <div className="flex items-center gap-2 mb-1">
+                                      <h4 className="font-semibold text-gray-900 truncate">{task.title}</h4>
+                                    </div>
+                                    <p className="text-sm text-gray-600 line-clamp-2">{task.description}</p>
+                                  </div>
+                                  <div className="flex flex-col gap-1 items-end">
+                                    <span className={`px-2 py-0.5 text-xs font-medium rounded-full ${getPriorityColor(task.priority)}`}>
+                                      {task.priority}
+                                    </span>
+                                    <span className={`px-2 py-0.5 text-xs font-medium rounded-full ${getStatusColor(task.status)}`}>
+                                      {task.status}
+                                    </span>
                                   </div>
                                 </div>
-                              </CardContent>
-                            </Card>
-                          ))}
-                        </div>
-                      </TabsContent>
+                              ))}
+                            </TabsContent>
 
-                      <TabsContent value="tasks" className="space-y-4">
-                        <div className="grid gap-4">
-                          {deptDetails.tasks.map((task) => (
-                            <Card key={task._id} className="cursor-pointer hover:bg-gray-50" 
-                                  onClick={() => setSelectedTaskId(task._id)}>
-                              <CardContent className="pt-4">
-                                <div className="space-y-2">
-                                  <div className="flex items-center justify-between">
-                                    <h4 className="font-semibold">{task.title}</h4>
-                                    <div className="flex gap-2">
-                                      <span className={`px-2 py-1 text-xs rounded ${getPriorityColor(task.priority)}`}>
-                                        {task.priority}
-                                      </span>
-                                      <span className={`px-2 py-1 text-xs rounded ${getStatusColor(task.status)}`}>
-                                        {task.status}
-                                      </span>
-                                    </div>
+                            <TabsContent value="active" className="space-y-3">
+                              {deptDetails.tasks.filter(t => t.status !== 'SUBMITTED').map((task) => (
+                                <div
+                                  key={task._id}
+                                  className="flex items-start gap-3 p-3 rounded-lg border hover:border-blue-300 hover:bg-blue-50 transition-all cursor-pointer"
+                                  onClick={() => setSelectedTaskId(task._id)}
+                                >
+                                  <div className="flex-1 min-w-0">
+                                    <h4 className="font-semibold text-gray-900 truncate">{task.title}</h4>
+                                    <p className="text-sm text-gray-600 line-clamp-2">{task.description}</p>
                                   </div>
-                                  <p className="text-sm text-muted-foreground line-clamp-2">{task.description}</p>
-                                  <div className="flex items-center justify-between text-xs text-muted-foreground">
-                                    <span>Assigned to: {(task.assignments?.length || task.assignedTo?.length || 0)} assignment{(task.assignments?.length || task.assignedTo?.length || 0) !== 1 ? 's' : ''}</span>
-                                    {task.dueAt && <span>Due: {new Date(task.dueAt).toLocaleDateString()}</span>}
+                                  <div className="flex flex-col gap-1 items-end">
+                                    <span className={`px-2 py-0.5 text-xs font-medium rounded-full ${getPriorityColor(task.priority)}`}>
+                                      {task.priority}
+                                    </span>
+                                    <span className={`px-2 py-0.5 text-xs font-medium rounded-full ${getStatusColor(task.status)}`}>
+                                      {task.status}
+                                    </span>
                                   </div>
                                 </div>
-                              </CardContent>
-                            </Card>
-                          ))}
-                        </div>
-                      </TabsContent>
+                              ))}
+                            </TabsContent>
 
-                      <TabsContent value="analytics" className="space-y-4">
-                        <div className="grid gap-4 md:grid-cols-2">
-                          <Card>
-                            <CardHeader>
-                              <CardTitle className="text-lg">Task Progress</CardTitle>
-                            </CardHeader>
-                            <CardContent>
-                              <SimpleBarChart
-                                data={[
-                                  {
-                                    label: 'Active',
-                                    value: deptDetails.stats.activeTasks,
-                                    color: '#f59e0b'
-                                  },
-                                  {
-                                    label: 'Done',
-                                    value: deptDetails.stats.completedTasks,
-                                    color: '#10b981'
-                                  }
-                                ]}
-                              />
-                            </CardContent>
-                          </Card>
-
-                          <Card>
-                            <CardHeader>
-                              <CardTitle className="text-lg">Team Size</CardTitle>
-                            </CardHeader>
-                            <CardContent>
-                              <SimpleBarChart
-                                data={[
-                                  {
-                                    label: 'HODs',
-                                    value: deptDetails.stats.hods,
-                                    color: '#8b5cf6'
-                                  },
-                                  {
-                                    label: 'Coordinators',
-                                    value: deptDetails.stats.coordinators,
-                                    color: '#06b6d4'
-                                  },
-                                  {
-                                    label: 'Professors',
-                                    value: deptDetails.stats.professors,
-                                    color: '#3b82f6'
-                                  }
-                                ]}
-                              />
-                            </CardContent>
-                          </Card>
-                        </div>
-                      </TabsContent>
-                    </Tabs>
+                            <TabsContent value="completed" className="space-y-3">
+                              {deptDetails.tasks.filter(t => t.status === 'SUBMITTED').map((task) => (
+                                <div
+                                  key={task._id}
+                                  className="flex items-start gap-3 p-3 rounded-lg border hover:border-blue-300 hover:bg-blue-50 transition-all cursor-pointer"
+                                  onClick={() => setSelectedTaskId(task._id)}
+                                >
+                                  <div className="flex-1 min-w-0">
+                                    <h4 className="font-semibold text-gray-900 truncate">{task.title}</h4>
+                                    <p className="text-sm text-gray-600 line-clamp-2">{task.description}</p>
+                                  </div>
+                                  <div className="flex flex-col gap-1 items-end">
+                                    <span className={`px-2 py-0.5 text-xs font-medium rounded-full ${getPriorityColor(task.priority)}`}>
+                                      {task.priority}
+                                    </span>
+                                    <span className={`px-2 py-0.5 text-xs font-medium rounded-full ${getStatusColor(task.status)}`}>
+                                      {task.status}
+                                    </span>
+                                  </div>
+                                </div>
+                              ))}
+                            </TabsContent>
+                          </Tabs>
+                        </CardContent>
+                      </Card>
+                    </div>
                   </div>
                 );
               })()}
