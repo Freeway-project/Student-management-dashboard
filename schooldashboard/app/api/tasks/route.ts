@@ -275,7 +275,7 @@ export async function GET(request: NextRequest) {
           { departmentId: { $in: userDepartmentIds } }, // Tasks in HOD's departments
           { assignedBy: userId }, // Tasks assigned by the HOD
           { assignedTo: { $in: departmentUsers } }, // Legacy: Tasks assigned to users in departments
-          { 'assignments.userId': { $in: departmentUsers } } // New: Tasks with assignments to department users
+          { 'assignments.userId': { $in: departmentUsers } } // New: Tasks with assignments to Members
         ]
       })
         .populate('assignedBy', 'name role')

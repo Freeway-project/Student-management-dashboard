@@ -24,14 +24,11 @@ export function User() {
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <button
-          className="relative h-10 w-10 rounded-full overflow-hidden focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 transition-all hover:ring-2 hover:ring-blue-300 hover:ring-offset-2"
-        >
+        <button className="relative h-10 w-10 rounded-full overflow-hidden focus:outline-none">
           <AvatarDisplay
             imageUrl={user?.profilePicture}
             name={user?.name || 'User'}
             size="md"
-            className="border-0"
           />
         </button>
       </DropdownMenuTrigger>

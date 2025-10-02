@@ -19,6 +19,7 @@ import UserDetailsModal from './shared/UserDetailsModal';
 import SimpleBarChart from './shared/VerticalBarChart';
 import DashboardSidebar from './DashboardSidebar';
 import { AvatarDisplay } from '@/components/ui/avatar-upload';
+import { StackedAvatars } from '@/components/ui/stacked-avatars';
 
 interface Department {
   _id: string;
@@ -695,30 +696,93 @@ export default function ChairmanDashboard({
                 return (
                   <div className="space-y-6">
                     {/* Department Header */}
-                    <Card>
-                      <CardHeader>
-                        <CardTitle className="text-2xl">{deptDetails.name}</CardTitle>
-                        <CardDescription className="text-lg">
-                          Code: {deptDetails.code} • {deptDetails.description}
-                        </CardDescription>
+                    <Card className="overflow-hidden">
+                      {/* Gradient Header Bar */}
+                      <div className="h-3 bg-gradient-to-r from-blue-500 via-purple-500 to-pink-500" />
+
+                      <CardHeader className="bg-gradient-to-br from-blue-50 to-purple-50">
+                        <div className="flex items-start justify-between">
+                          <div className="flex items-center gap-4">
+                            <div className="p-4 bg-white rounded-xl shadow-sm">
+                              <Building2 className="h-8 w-8 text-blue-600" />
+                            </div>
+                            <div>
+                              <CardTitle className="text-3xl font-bold bg-gradient-to-r from-blue-600 to-purple-600 bg-clip-text text-transparent">
+                                {deptDetails.name}
+                              </CardTitle>
+                              <div className="flex items-center gap-3 mt-2">
+                                <span className="px-3 py-1 bg-blue-100 text-blue-700 rounded-full text-sm font-semibold">
+                                  {deptDetails.code}
+                                </span>
+                                <span className={`px-3 py-1 rounded-full text-sm font-medium ${
+                                  deptDetails.isActive
+                                    ? 'bg-green-100 text-green-700'
+                                    : 'bg-gray-100 text-gray-600'
+                                }`}>
+                                  {deptDetails.isActive ? '● Active' : '○ Inactive'}
+                                </span>
+                              </div>
+                              {deptDetails.description && (
+                                <p className="text-gray-600 mt-2 max-w-2xl">{deptDetails.description}</p>
+                              )}
+                            </div>
+                          </div>
+                          <div className="text-right">
+                            <div className="text-sm text-gray-500">Created</div>
+                            <div className="text-sm font-medium text-gray-700">
+                              {new Date(deptDetails.createdAt).toLocaleDateString('en-US', {
+                                year: 'numeric',
+                                month: 'short',
+                                day: 'numeric'
+                              })}
+                            </div>
+                          </div>
+                        </div>
                       </CardHeader>
-                      <CardContent>
+
+                      <CardContent className="pt-6">
                         <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-                          <div className="text-center">
-                            <div className="text-2xl font-bold text-blue-600">{deptDetails.stats.totalUsers}</div>
-                            <div className="text-sm text-muted-foreground">Total Users</div>
+                          <div className="bg-gradient-to-br from-blue-50 to-blue-100 p-4 rounded-xl border border-blue-200">
+                            <div className="flex items-center gap-2 mb-2">
+                              <Users2 className="h-5 w-5 text-blue-600" />
+                              <span className="text-sm font-medium text-blue-700">Total Users</span>
+                            </div>
+                            <div className="text-3xl font-bold text-blue-600">{deptDetails.stats.totalUsers}</div>
                           </div>
-                          <div className="text-center">
-                            <div className="text-2xl font-bold text-green-600">{deptDetails.stats.totalTasks}</div>
-                            <div className="text-sm text-muted-foreground">Total Tasks</div>
+
+                          <div className="bg-gradient-to-br from-green-50 to-green-100 p-4 rounded-xl border border-green-200">
+                            <div className="flex items-center gap-2 mb-2">
+                              <ListChecks className="h-5 w-5 text-green-600" />
+                              <span className="text-sm font-medium text-green-700">Total Tasks</span>
+                            </div>
+                            <div className="text-3xl font-bold text-green-600">{deptDetails.stats.totalTasks}</div>
                           </div>
-                          <div className="text-center">
-                            <div className="text-2xl font-bold text-orange-600">{deptDetails.stats.activeTasks}</div>
-                            <div className="text-sm text-muted-foreground">Active Tasks</div>
+
+                          <div className="bg-gradient-to-br from-orange-50 to-orange-100 p-4 rounded-xl border border-orange-200">
+                            <div className="flex items-center gap-2 mb-2">
+                              <CheckSquare className="h-5 w-5 text-orange-600" />
+                              <span className="text-sm font-medium text-orange-700">Active Tasks</span>
+                            </div>
+                            <div className="text-3xl font-bold text-orange-600">{deptDetails.stats.activeTasks}</div>
                           </div>
-                          <div className="text-center">
-                            <div className="text-2xl font-bold text-purple-600">{deptDetails.stats.completedTasks}</div>
-                            <div className="text-sm text-muted-foreground">Completed</div>
+
+                          <div className="bg-gradient-to-br from-purple-50 to-purple-100 p-4 rounded-xl border border-purple-200">
+                            <div className="flex items-center gap-2 mb-2">
+                              <CheckSquare className="h-5 w-5 text-purple-600" />
+                              <span className="text-sm font-medium text-purple-700">Completed</span>
+                            </div>
+                            <div className="text-3xl font-bold text-purple-600">{deptDetails.stats.completedTasks}</div>
+                          </div>
+                        </div>
+
+                        {/* Team Preview */}
+                        <div className="mt-6 p-4 bg-gray-50 rounded-xl border">
+                          <div className="flex items-center justify-between">
+                            <div>
+                              <h4 className="text-sm font-semibold text-gray-700">Department Team</h4>
+                              <p className="text-xs text-gray-500">{deptDetails.stats.totalUsers} members</p>
+                            </div>
+                            <StackedAvatars users={deptDetails.users} maxDisplay={8} size="md" />
                           </div>
                         </div>
                       </CardContent>
@@ -727,7 +791,7 @@ export default function ChairmanDashboard({
                     {/* Users and Tasks Tabs */}
                     <Tabs defaultValue="users" className="space-y-4">
                       <TabsList>
-                        <TabsTrigger value="users">Department Users ({deptDetails.stats.totalUsers})</TabsTrigger>
+                        <TabsTrigger value="users">Members ({deptDetails.stats.totalUsers})</TabsTrigger>
                         <TabsTrigger value="tasks">Department Tasks ({deptDetails.stats.totalTasks})</TabsTrigger>
                         <TabsTrigger value="analytics">Analytics</TabsTrigger>
                       </TabsList>
@@ -885,42 +949,78 @@ export default function ChairmanDashboard({
               {loading ? (
                 <div className="text-center py-8">Loading departments...</div>
               ) : (
-                <div className="grid gap-4 md:grid-cols-2">
-                  {Array.isArray(departments) && departments.map((dept) => {
+                <div className="grid gap-6 md:grid-cols-2">
+                  {Array.isArray(departments) && departments.map((dept, index) => {
                     const deptUsers = getDepartmentUsers(dept._id);
                     const deptTasks = getDepartmentTasks(dept._id);
+                    const colors = getDepartmentColor(index);
+
                     return (
-                      <Card key={dept._id} 
-                            className="cursor-pointer hover:bg-gray-50 transition-colors"
-                            onClick={() => setSelectedDepartmentId(dept._id)}>
-                        <CardHeader>
-                          <CardTitle className="flex items-center justify-between">
-                            {dept.name}
-                            <span className="text-sm font-normal text-muted-foreground">({dept.code})</span>
-                          </CardTitle>
+                      <Card
+                        key={dept._id}
+                        className={`cursor-pointer hover:shadow-xl transition-all duration-300 border-t-4 ${colors.border} hover:-translate-y-1 overflow-hidden group bg-white`}
+                        onClick={() => setSelectedDepartmentId(dept._id)}
+                      >
+                        <CardHeader className="pb-4">
+                          <div className="flex items-start justify-between">
+                            <div className="flex items-center gap-4">
+                              <div className={`p-3 rounded-xl ${colors.bg} ring-2 ring-white shadow-sm`}>
+                                <Building2 className={`h-6 w-6 ${colors.icon}`} />
+                              </div>
+                              <div>
+                                <CardTitle className="text-xl font-bold text-gray-800">
+                                  {dept.name}
+                                </CardTitle>
+                                <span className={`inline-block mt-1 px-2 py-0.5 text-xs font-semibold rounded ${colors.bg} ${colors.text}`}>
+                                  {dept.code}
+                                </span>
+                              </div>
+                            </div>
+                          </div>
                           {dept.description && (
-                            <CardDescription>{dept.description}</CardDescription>
+                            <p className="mt-3 text-sm text-gray-600 line-clamp-2">
+                              {dept.description}
+                            </p>
                           )}
                         </CardHeader>
-                        <CardContent>
-                          <div className="space-y-2">
-                            <div className="flex justify-between items-center text-sm">
-                              <span>Users: <strong>{deptUsers.length}</strong></span>
-                              <span>Tasks: <strong>{deptTasks.length}</strong></span>
+
+                        <CardContent className="space-y-4">
+                          {/* Users and Stacked Avatars in One Row */}
+                          <div className="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
+                            <div className="flex items-center gap-2">
+                              <Users2 className="h-4 w-4 text-gray-500" />
+                              <span className="text-sm font-semibold text-gray-700">
+                                {deptUsers.length} {deptUsers.length === 1 ? 'Member' : 'Members'}
+                              </span>
                             </div>
-                            <p className="text-sm text-muted-foreground">
-                              Created: {new Date(dept.createdAt).toLocaleDateString()}
-                            </p>
+                            {deptUsers.length > 0 && (
+                              <StackedAvatars users={deptUsers} maxDisplay={5} size="sm" />
+                            )}
+                          </div>
+
+                          {/* Tasks Count */}
+                          <div className={`p-3 rounded-lg ${colors.bg} border ${colors.border}`}>
                             <div className="flex items-center justify-between">
-                              <div className={`inline-block px-2 py-1 text-xs rounded ${
-                                dept.isActive 
-                                  ? 'bg-green-100 text-green-800' 
-                                  : 'bg-red-100 text-red-800'
-                              }`}>
-                                {dept.isActive ? 'Active' : 'Inactive'}
+                              <div className="flex items-center gap-2">
+                                <ListChecks className={`h-4 w-4 ${colors.icon}`} />
+                                <span className="text-sm font-medium text-gray-700">Tasks</span>
                               </div>
-                              <span className="text-xs text-blue-600">Click to view details →</span>
+                              <span className={`text-2xl font-bold ${colors.text}`}>
+                                {deptTasks.length}
+                              </span>
                             </div>
+                          </div>
+
+                          {/* Footer */}
+                          <div className="flex items-center justify-between pt-2 border-t">
+                            <div className="flex items-center gap-1.5 text-xs text-gray-500">
+                              <Calendar className="h-3.5 w-3.5" />
+                              <span>{new Date(dept.createdAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}</span>
+                            </div>
+                            <span className={`text-xs font-semibold ${colors.text} group-hover:translate-x-1 transition-transform flex items-center gap-1`}>
+                              View Details
+                              <span>→</span>
+                            </span>
                           </div>
                         </CardContent>
                       </Card>
